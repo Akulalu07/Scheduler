@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    container_name: scheduler
+
+    environment:
+      - DATABASE_URL=postgres://user:pass@db:5432/scheduler?sslmode=disable
+    depends_on:
+      - db
+    ports:
+      - "8090:8090"
+
+  db:
+    image: postgres:18-alpine
+    container_name: scheduler-db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: scheduler
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  pgdata:
