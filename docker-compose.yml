@@ -2,11 +2,12 @@ services:
   app:
     build: .
     container_name: scheduler
-
     environment:
       - DATABASE_URL=postgres://user:pass@db:5432/scheduler?sslmode=disable
+      - NATS_URL=nats://nats:4222
     depends_on:
       - db
+      - nats
     ports:
       - "8090:8090"
 
@@ -23,5 +24,31 @@ services:
     ports:
       - "5432:5432"
 
+  nats:
+    image: nats:latest
+    container_name: scheduler-nats
+    restart: always
+    command:
+      - "-js"
+      - "-m"
+      - "8222"
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: scheduler-worker
+    environment:
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - nats
+    restart: always
+
 volumes:
   pgdata:
+  nats-data:

@@ -1,5 +1,8 @@
 package entity
 
 type Job struct {
-	ID string
+	ID       string
+	Once     *string
+	Interval *string
+	Payload  map[string]interface{}
 }
