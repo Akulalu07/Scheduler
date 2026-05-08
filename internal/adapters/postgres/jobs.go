@@ -2,9 +2,10 @@ package postgres
 
 import (
 	"context"
-	"scheduler/internal/port/repo"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"scheduler/internal/port/repo"
 )
 
 var _ repo.Jobs = (*JobsRepo)(nil)
@@ -19,10 +20,8 @@ func NewJobsRepo( /*config*/ ) *JobsRepo {
 
 func (r *JobsRepo) Create(ctx context.Context, job *repo.JobDTO) error {
 	panic("not implemented")
-	return nil
 }
 
 func (r *JobsRepo) Read(ctx context.Context, jobID string) (*repo.JobDTO, error) {
 	panic("not implemented")
-	return nil, nil
 }

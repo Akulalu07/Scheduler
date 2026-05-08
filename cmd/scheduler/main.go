@@ -6,9 +6,9 @@ import (
 )
 
 func main() {
-	// TODO: config
+	cfg := config.Load()
 
-	if err := app.Start(config.Config{}); err != nil {
+	if err := app.Start(cfg); err != nil {
 		panic(err)
 	}
 }

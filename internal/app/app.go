@@ -1,36 +1,51 @@
 package app
 
 import (
+	"log"
+	"net/http"
+
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"net/http"
+
 	"scheduler/config"
 	"scheduler/internal/adapters/http/gen"
 	"scheduler/internal/adapters/http/handlers"
+	"scheduler/internal/adapters/nats"
 	"scheduler/internal/adapters/postgres"
 	"scheduler/internal/cases"
 )
 
 func Start(cfg config.Config) error {
-	// TODO: Create jobs repo
+	// Create jobs repo
 	jobsRepo := postgres.NewJobsRepo() // TODO: pg config
 
-	scheduler := cases.NewSchedulerCase(jobsRepo)
-	handlers.NewServer(scheduler)
+	// Create NATS publisher
+	publisher, err := nats.NewJobExecutionPublisher(cfg.NATSURL)
+	if err != nil {
+		return err
+	}
 
-	// TODO: Add http server.
-	r := chi.NewRouter()
-	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
-	r.Use(middleware.Logger)
-	r.Use(middleware.Recoverer)
-	some := gen.ChiServerOptions{
+	// Create scheduler with publisher
+	scheduler := cases.NewSchedulerCase(jobsRepo, publisher)
+	server := handlers.NewServer(scheduler)
+
+	router := chi.NewRouter()
+	router.Use(middleware.RequestID)
+	router.Use(middleware.RealIP)
+	router.Use(middleware.Logger)
+	router.Use(middleware.Recoverer)
+
+	strictHandler := gen.NewStrictHandlerWithOptions(server, nil, gen.StrictHTTPServerOptions{})
+	serverOptions := gen.ChiServerOptions{
 		BaseURL:     "/",
-		BaseRouter:  r,
+		BaseRouter:  router,
 		Middlewares: nil,
 	}
-	gen.HandlerWithOptions(nil, some)
+	_ = gen.HandlerWithOptions(strictHandler, serverOptions)
 
-	http.ListenAndServe("0.0.0.0:8090", r)
+	log.Printf("Starting scheduler server on :8090")
+	if err := http.ListenAndServe("0.0.0.0:8090", router); err != nil {
+		return err
+	}
 	return nil
 }

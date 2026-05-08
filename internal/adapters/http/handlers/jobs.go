@@ -10,8 +10,22 @@ import (
 var _ gen.StrictServerInterface = (*Server)(nil)
 
 func toEntityJob(job *gen.JobCreate) *entity.Job {
-	panic("not implemented")
-	return &entity.Job{}
+	if job == nil {
+		return &entity.Job{
+			Payload: make(map[string]interface{}),
+		}
+	}
+
+	payload := make(map[string]interface{})
+	if job.Payload != nil {
+		payload = *job.Payload
+	}
+
+	return &entity.Job{
+		Once:     job.Once,
+		Interval: job.Interval,
+		Payload:  payload,
+	}
 }
 
 type Server struct {
@@ -26,8 +40,8 @@ func NewServer(schCase *cases.SchedulerCase) *Server {
 
 // Create a new job
 // (POST /jobs)
-func (r *Server) PostJobs(ctx context.Context, request gen.PostJobsRequestObject) (gen.PostJobsResponseObject, error) {
-	jobID, err := r.schedulerCase.Create(ctx, toEntityJob(request.Body))
+func (s *Server) PostJobs(ctx context.Context, request gen.PostJobsRequestObject) (gen.PostJobsResponseObject, error) {
+	jobID, err := s.schedulerCase.Create(ctx, toEntityJob(request.Body))
 	if err != nil {
 		return nil, err // 500
 	}
@@ -37,24 +51,24 @@ func (r *Server) PostJobs(ctx context.Context, request gen.PostJobsRequestObject
 
 // List jobs
 // (GET /jobs)
-func (r *Server) GetJobs(ctx context.Context, request gen.GetJobsRequestObject) (gen.GetJobsResponseObject, error) {
+func (s *Server) GetJobs(ctx context.Context, request gen.GetJobsRequestObject) (gen.GetJobsResponseObject, error) {
 	panic("not implemented") // TODO: Implement
 }
 
 // Delete a job
 // (DELETE /jobs/{job_id})
-func (r *Server) DeleteJobsJobId(ctx context.Context, request gen.DeleteJobsJobIdRequestObject) (gen.DeleteJobsJobIdResponseObject, error) {
+func (s *Server) DeleteJobsJobId(ctx context.Context, request gen.DeleteJobsJobIdRequestObject) (gen.DeleteJobsJobIdResponseObject, error) {
 	panic("not implemented") // TODO: Implement
 }
 
 // Get job details
 // (GET /jobs/{job_id})
-func (r *Server) GetJobsJobId(ctx context.Context, request gen.GetJobsJobIdRequestObject) (gen.GetJobsJobIdResponseObject, error) {
+func (s *Server) GetJobsJobId(ctx context.Context, request gen.GetJobsJobIdRequestObject) (gen.GetJobsJobIdResponseObject, error) {
 	panic("not implemented") // TODO: Implement
 }
 
 // Get job executions
 // (GET /jobs/{job_id}/executions)
-func (r *Server) GetJobsJobIdExecutions(ctx context.Context, request gen.GetJobsJobIdExecutionsRequestObject) (gen.GetJobsJobIdExecutionsResponseObject, error) {
+func (s *Server) GetJobsJobIdExecutions(ctx context.Context, request gen.GetJobsJobIdExecutionsRequestObject) (gen.GetJobsJobIdExecutionsResponseObject, error) {
 	panic("not implemented") // TODO: Implement
 }
